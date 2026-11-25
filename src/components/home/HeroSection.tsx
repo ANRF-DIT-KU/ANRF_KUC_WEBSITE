@@ -26,19 +26,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </div>
 
             {/* Main Title */}
-            <h1 className="text-3xl sm:text-4xl md:text-5xl lg:text-[50px] font-bold text-white tracking-tight leading-[1.15] font-display">
-              Innovations in Health
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-[36px] font-bold text-white tracking-tight leading-[1.2] font-display">
+              Innovations in Health and Medical Technologies
               <br />
-              and Medical
-              <br />
-              Technologies
+              Sustainable Health for a Resilient Future.
             </h1>
 
             {/* Subtitle Description */}
             <p className="text-slate-200 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl font-normal">
-              Sustainable Health for a Resilient Future. Six Kannur University
-              departments working together on metabolic diseases, infectious
-              diseases and cancers.
+              Six Kannur University departments working together on metabolic
+              diseases, infectious diseases and cancers.
             </p>
 
             {/* CTAs */}
