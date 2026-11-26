@@ -1,6 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { ChevronDown, ChevronUp } from "lucide-react";
+
+import img1 from "../../assets/images/18957.jpg.jpeg";
+import img7 from "../../assets/images/IMG_6857.JPG";
+import img8 from "../../assets/images/IMG_6978.JPG";
+
+const heroBgImages = [img1, img7, img8];
 
 interface HeroSectionProps {
   onScrollToBulletins?: () => void;
@@ -10,13 +16,30 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   onScrollToBulletins,
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [activeBgIndex, setActiveBgIndex] = useState(0);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setActiveBgIndex((prev) => (prev + 1) % heroBgImages.length);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
 
   return (
     <section className="relative bg-[#0b2344] text-white pt-16 pb-20 px-4 sm:px-8 overflow-hidden">
-      {/* Background academic pattern/radial glow */}
-      <div className="absolute inset-0 pointer-events-none opacity-20">
-        <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-teal-500 blur-3xl"></div>
-        <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-amber-500 blur-3xl"></div>
+      <div className="absolute inset-0 pointer-events-none select-none">
+        {heroBgImages.map((src, idx) => (
+          <img
+            key={idx}
+            src={src}
+            alt=""
+            aria-hidden="true"
+            className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-1000 ${
+              idx === activeBgIndex ? "opacity-100" : "opacity-0"
+            }`}
+          />
+        ))}
+        <div className="absolute inset-0 bg-linear-to-r from-[#071930]/90 via-[#0b2344]/80 to-[#0b2344]/70" />
       </div>
 
       <div className="max-w-7xl mx-auto relative z-10">

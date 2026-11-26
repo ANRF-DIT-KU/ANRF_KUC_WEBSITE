@@ -1,28 +1,26 @@
-import React, { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
-import { LayoutDashboard, LogIn, Menu, X } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import anrfLogo from '../../assets/logo/anrf_logo.png';
-import uohLogo from '../../assets/logo/uoh_logo.png';
-import kucLogo from '../../assets/logo/kuc_logo.png';
+import React, { useState } from "react";
+import { NavLink, Link } from "react-router-dom";
+import { LayoutDashboard, LogIn, Menu, X } from "lucide-react";
+import { useAuth } from "../../context/AuthContext";
+import anrfLogo from "../../assets/logo/anrf_logo.png";
+import uohLogo from "../../assets/logo/uoh_logo.png";
+import kucLogo from "../../assets/logo/kuc_logo.png";
 
 export const Navbar: React.FC = () => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { isAuthenticated } = useAuth();
 
-  // Project portal entry: Login, or Dashboard when already signed in
   const portalLink = isAuthenticated
-    ? { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard }
-    : { name: 'Login', path: '/login', icon: LogIn };
+    ? { name: "Dashboard", path: "/dashboard", icon: LayoutDashboard }
+    : { name: "Login", path: "/login", icon: LogIn };
 
-  // Hidden: 'Departments', 'Presentations', 'News & Events' as requested
   const navLinks = [
-    { name: 'Home', path: '/' },
-    { name: 'About', path: '/about' },
-    { name: 'Bulletins', path: '/bulletins' },
-    { name: 'Team', path: '/team' },
-    { name: 'Gallery', path: '/gallery' },
-    { name: 'Contact', path: '/contact' },
+    { name: "Home", path: "/" },
+    { name: "About", path: "/about" },
+    { name: "Bulletins", path: "/bulletins" },
+    { name: "Team", path: "/team" },
+    { name: "Gallery", path: "/gallery" },
+    { name: "Contact", path: "/contact" },
   ];
 
   return (
@@ -67,7 +65,7 @@ export const Navbar: React.FC = () => {
                 to={link.path}
                 className={({ isActive }) =>
                   `relative py-2 font-medium transition-colors hover:text-[#0b2344] ${
-                    isActive ? 'text-[#0b2344] font-semibold' : 'text-slate-600'
+                    isActive ? "text-[#0b2344] font-semibold" : "text-slate-600"
                   }`
                 }
               >
@@ -75,7 +73,7 @@ export const Navbar: React.FC = () => {
                   <>
                     <span>{link.name}</span>
                     {isActive && (
-                      <span className="absolute bottom-0 left-0 w-full h-[3px] bg-[#0f766e] rounded-full" />
+                      <span className="absolute bottom-0 left-0 w-full h-0.75 bg-[#0f766e] rounded-full" />
                     )}
                   </>
                 )}
@@ -113,8 +111,8 @@ export const Navbar: React.FC = () => {
                 className={({ isActive }) =>
                   `block px-3 py-2 rounded-md text-base font-medium transition ${
                     isActive
-                      ? 'bg-[#0b2344] text-white'
-                      : 'text-slate-700 hover:bg-slate-200 hover:text-slate-900'
+                      ? "bg-[#0b2344] text-white"
+                      : "text-slate-700 hover:bg-slate-200 hover:text-slate-900"
                   }`
                 }
               >
