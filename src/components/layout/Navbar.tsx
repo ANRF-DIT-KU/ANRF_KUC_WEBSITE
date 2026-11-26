@@ -15,11 +15,10 @@ export const Navbar: React.FC = () => {
     ? { name: 'Dashboard', path: '/dashboard', icon: LayoutDashboard }
     : { name: 'Login', path: '/login', icon: LogIn };
 
-  // Hidden: 'Presentations', 'News & Events' as requested
+  // Hidden: 'Departments', 'Presentations', 'News & Events' as requested
   const navLinks = [
     { name: 'Home', path: '/' },
     { name: 'About', path: '/about' },
-    { name: 'Departments', path: '/departments' },
     { name: 'Bulletins', path: '/bulletins' },
     { name: 'Team', path: '/team' },
     { name: 'Gallery', path: '/gallery' },
