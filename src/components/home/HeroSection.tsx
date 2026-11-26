@@ -1,5 +1,6 @@
-import React from "react";
+import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import { ChevronDown, ChevronUp } from "lucide-react";
 
 interface HeroSectionProps {
   onScrollToBulletins?: () => void;
@@ -8,6 +9,8 @@ interface HeroSectionProps {
 export const HeroSection: React.FC<HeroSectionProps> = ({
   onScrollToBulletins,
 }) => {
+  const [isExpanded, setIsExpanded] = useState(false);
+
   return (
     <section className="relative bg-[#0b2344] text-white pt-16 pb-20 px-4 sm:px-8 overflow-hidden">
       {/* Background academic pattern/radial glow */}
@@ -33,10 +36,43 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </h1>
 
             {/* Subtitle Description */}
-            <p className="text-slate-200 text-sm sm:text-base md:text-lg leading-relaxed max-w-2xl font-normal">
-              Six Kannur University departments working together on metabolic
-              diseases, infectious diseases and cancers.
-            </p>
+            <div className="text-slate-200 text-sm sm:text-base leading-relaxed max-w-2xl font-normal space-y-2.5">
+              <p>
+                Under the Anusandhan National Research Foundation (ANRF) PAIR
+                scheme, Kannur University serves as a spoke institution in
+                partnership with the University of Hyderabad (Hub), uniting six
+                departments to advance translational research in Health and
+                Medical Technologies.
+              </p>
+
+              {isExpanded && (
+                <p className="text-slate-300 text-sm leading-relaxed">
+                  Collaborating across Biotechnology &amp; Microbiology,
+                  Physical Education &amp; Sports Sciences, Information
+                  Technology, Chemistry, Molecular Biology, and Zoology, our
+                  teams address metabolic diseases, infectious diseases, and
+                  cancers — spanning tetravalent dengue vaccine platforms,
+                  citizen-driven health surveillance, non-invasive diagnostics,
+                  solar-driven hospital wastewater treatment, marine microbial
+                  therapeutics, and vector-borne disease hotspot mapping through
+                  shared instrumentation and joint mentorship.
+                </p>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setIsExpanded((prev) => !prev)}
+                aria-expanded={isExpanded}
+                className="inline-flex items-center gap-1 text-xs sm:text-sm font-semibold text-[#e5a83b] hover:text-amber-300 transition cursor-pointer"
+              >
+                <span>{isExpanded ? "Show less" : "More"}</span>
+                {isExpanded ? (
+                  <ChevronUp size={15} />
+                ) : (
+                  <ChevronDown size={15} />
+                )}
+              </button>
+            </div>
 
             {/* CTAs */}
             <div className="flex flex-wrap items-center gap-4 pt-2">
