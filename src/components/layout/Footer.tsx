@@ -76,6 +76,13 @@ export const Footer: React.FC = () => {
                 Presentations
               </Link>
               <span className="text-slate-600">·</span>
+              <Link
+                to="/news-events"
+                className="hover:text-amber-300 transition"
+              >
+                News &amp; Events
+              </Link>
+              <span className="text-slate-600">·</span>
               <Link to="/team" className="hover:text-amber-300 transition">
                 Team
               </Link>

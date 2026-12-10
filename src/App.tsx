@@ -23,12 +23,19 @@ import { ManageBulletins } from "./pages/dashboard/ManageBulletins";
 import { ManageGallery } from "./pages/dashboard/ManageGallery";
 import { ManagePresentations } from "./pages/dashboard/ManagePresentations";
 import { ManageTeam } from "./pages/dashboard/ManageTeam";
+import { ManageNews } from "./pages/dashboard/ManageNews";
+import { ManageEvents } from "./pages/dashboard/ManageEvents";
 import { ContactQueries } from "./pages/dashboard/ContactQueries";
 import { AccountSettings } from "./pages/dashboard/AccountSettings";
 import { RequireAuth } from "./components/auth/RequireAuth";
 
 import { AuthProvider } from "./context/AuthContext";
-import { fetchBulletinsApi, fetchPresentationsApi } from "./api";
+import {
+  fetchBulletinsApi,
+  fetchEventsApi,
+  fetchNewsApi,
+  fetchPresentationsApi,
+} from "./api";
 
 import { departmentsData } from "./data/departmentsData";
 
@@ -54,6 +61,16 @@ const AppRoutes: React.FC = () => {
     queryFn: () => fetchPresentationsApi(),
   });
 
+  const { data: news = [] } = useQuery({
+    queryKey: ["news"],
+    queryFn: () => fetchNewsApi(),
+  });
+
+  const { data: events = [] } = useQuery({
+    queryKey: ["events"],
+    queryFn: () => fetchEventsApi(),
+  });
+
   return (
     <div className="flex flex-col min-h-screen bg-white">
       <Navbar />
@@ -67,6 +84,8 @@ const AppRoutes: React.FC = () => {
                 departments={departments}
                 bulletins={bulletins.slice(0, 3)}
                 presentations={presentations.slice(0, 3)}
+                news={news.slice(0, 3)}
+                events={events.slice(0, 3)}
               />
             }
           />
@@ -127,6 +146,22 @@ const AppRoutes: React.FC = () => {
               element={
                 <RequireAuth piOnly>
                   <ManageTeam />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="news"
+              element={
+                <RequireAuth piOnly>
+                  <ManageNews />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="events"
+              element={
+                <RequireAuth piOnly>
+                  <ManageEvents />
                 </RequireAuth>
               }
             />

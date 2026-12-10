@@ -1,10 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Bulletin, Presentation } from "../../types";
+import { Bulletin, EventItem, NewsItem, Presentation } from "../../types";
 
 interface LatestUpdatesTickerProps {
   bulletins: Bulletin[];
   presentations: Presentation[];
+  news?: NewsItem[];
+  events?: EventItem[];
 }
 
 interface TickerItem {
@@ -17,8 +19,22 @@ interface TickerItem {
 export const LatestUpdatesTicker: React.FC<LatestUpdatesTickerProps> = ({
   bulletins,
   presentations,
+  news = [],
+  events = [],
 }) => {
   const items: TickerItem[] = [
+    ...news.map((n) => ({
+      id: `news-${n.id}`,
+      tag: `News · ${n.category}`,
+      text: n.title,
+      to: "/news-events",
+    })),
+    ...events.map((ev) => ({
+      id: `event-${ev.id}`,
+      tag: `Event · ${ev.date}`,
+      text: ev.title,
+      to: "/news-events",
+    })),
     ...bulletins.map((b) => ({
       id: `bulletin-${b.id}`,
       tag: `Bulletin · Vol. ${b.volume} Issue ${b.issue}`,

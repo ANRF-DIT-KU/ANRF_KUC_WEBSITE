@@ -1,12 +1,24 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowRight, FileText, Image, Inbox, KeyRound, Presentation, Users } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  FileText,
+  Image,
+  Inbox,
+  KeyRound,
+  Newspaper,
+  Presentation,
+  Users,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
   fetchBulletinsApi,
   fetchContactQueriesApi,
+  fetchEventsApi,
   fetchGalleryApi,
+  fetchNewsApi,
   fetchPresentationsApi,
   fetchProjectTeamApi,
 } from "../../api";
@@ -46,6 +58,18 @@ export const DashboardHome: React.FC = () => {
     enabled: isPI,
   });
 
+  const { data: news = [] } = useQuery({
+    queryKey: ["news", isAdmin ? "all" : pid],
+    queryFn: () => fetchNewsApi(isAdmin ? undefined : pid),
+    enabled: isPI,
+  });
+
+  const { data: events = [] } = useQuery({
+    queryKey: ["events", isAdmin ? "all" : pid],
+    queryFn: () => fetchEventsApi(isAdmin ? undefined : pid),
+    enabled: isPI,
+  });
+
   const unread = queries.filter((q) => !q.read).length;
 
   const tiles = [
@@ -68,6 +92,20 @@ export const DashboardHome: React.FC = () => {
       label: isAdmin ? "All Presentations" : "Presentations",
       value: presentations.length,
       icon: Presentation,
+      pi: true,
+    },
+    {
+      to: "/dashboard/news",
+      label: isAdmin ? "All News" : "News",
+      value: news.length,
+      icon: Newspaper,
+      pi: true,
+    },
+    {
+      to: "/dashboard/events",
+      label: isAdmin ? "All Events" : "Events",
+      value: events.length,
+      icon: CalendarDays,
       pi: true,
     },
     {

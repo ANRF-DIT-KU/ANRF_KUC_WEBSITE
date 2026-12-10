@@ -118,3 +118,26 @@ export interface ContactQuery {
   createdAt: string;
   read: boolean;
 }
+
+export interface NewsItem {
+  id: string;
+  projectId: string;
+  title: string;
+  summary: string;
+  category: string;
+  publishDate: string;
+  link?: string | null;
+  createdAt?: string;
+}
+
+export interface EventItem {
+  id: string;
+  projectId: string;
+  title: string;
+  type: string;
+  date: string;
+  location: string;
+  description: string;
+  registrationUrl?: string | null;
+  createdAt?: string;
+}

@@ -3,9 +3,11 @@ import {
   AccountRole,
   AuthUser,
   ContactQuery,
+  EventItem,
   GalleryItem,
   ManagedBulletin,
   ManagedPresentation,
+  NewsItem,
   ProjectAccountInfo,
   ProjectTeam,
 } from "../types";
@@ -301,4 +303,79 @@ export async function updateContactQueryReadApi(
 
 export async function deleteContactQueryApi(id: string): Promise<void> {
   await apiClient.delete(`/queries/${id}`);
+}
+
+/* ------------------------------------------------------------------ */
+/* News API                                                           */
+/* ------------------------------------------------------------------ */
+
+export async function fetchNewsApi(projectId?: string): Promise<NewsItem[]> {
+  const { data } = await apiClient.get<NewsItem[]>("/news", {
+    params: projectId ? { projectId } : undefined,
+  });
+  return data;
+}
+
+export interface UpsertNewsPayload {
+  projectId: string;
+  title: string;
+  summary: string;
+  category: string;
+  publishDate: string;
+  link?: string;
+}
+
+export async function createNewsApi(payload: UpsertNewsPayload): Promise<NewsItem> {
+  const { data } = await apiClient.post<NewsItem>("/news", payload);
+  return data;
+}
+
+export async function updateNewsApi(
+  id: string,
+  payload: UpsertNewsPayload,
+): Promise<NewsItem> {
+  const { data } = await apiClient.put<NewsItem>(`/news/${id}`, payload);
+  return data;
+}
+
+export async function deleteNewsApi(id: string): Promise<void> {
+  await apiClient.delete(`/news/${id}`);
+}
+
+/* ------------------------------------------------------------------ */
+/* Events API                                                         */
+/* ------------------------------------------------------------------ */
+
+export async function fetchEventsApi(projectId?: string): Promise<EventItem[]> {
+  const { data } = await apiClient.get<EventItem[]>("/events", {
+    params: projectId ? { projectId } : undefined,
+  });
+  return data;
+}
+
+export interface UpsertEventPayload {
+  projectId: string;
+  title: string;
+  type: string;
+  date: string;
+  location: string;
+  description: string;
+  registrationUrl?: string;
+}
+
+export async function createEventApi(payload: UpsertEventPayload): Promise<EventItem> {
+  const { data } = await apiClient.post<EventItem>("/events", payload);
+  return data;
+}
+
+export async function updateEventApi(
+  id: string,
+  payload: UpsertEventPayload,
+): Promise<EventItem> {
+  const { data } = await apiClient.put<EventItem>(`/events/${id}`, payload);
+  return data;
+}
+
+export async function deleteEventApi(id: string): Promise<void> {
+  await apiClient.delete(`/events/${id}`);
 }
