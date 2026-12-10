@@ -1,6 +1,15 @@
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Calendar, ExternalLink, MapPin, Pencil, Plus, Trash2, X } from "lucide-react";
+import {
+  Calendar,
+  ExternalLink,
+  MapPin,
+  Pencil,
+  Plus,
+  Trash2,
+  UserCheck,
+  X,
+} from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
   createEventApi,
@@ -8,7 +17,7 @@ import {
   fetchEventsApi,
   updateEventApi,
 } from "../../api";
-import { EventItem } from "../../types";
+import { AccountRole, EventItem } from "../../types";
 import {
   Alert,
   Button,
@@ -16,8 +25,12 @@ import {
   DashboardTitle,
   EmptyState,
   Field,
+  FilePicker,
+  formatBytes,
   inputCls,
 } from "../../components/dashboard/ui";
+
+const MAX_IMAGE = 10 * 1024 * 1024;
 
 type Form = {
   title: string;
@@ -37,6 +50,9 @@ const emptyForm: Form = {
   registrationUrl: "",
 };
 
+const formatRoleLabel = (role?: AccountRole | null) =>
+  role === "admin" ? "Admin" : role === "pi" ? "PI" : role === "member" ? "Team" : "";
+
 export const ManageEvents: React.FC = () => {
   const { activeProjectId, isAdmin } = useAuth();
   const queryClient = useQueryClient();
@@ -50,6 +66,8 @@ export const ManageEvents: React.FC = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<Form>(emptyForm);
+  const [image, setImage] = useState<File | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -64,7 +82,9 @@ export const ManageEvents: React.FC = () => {
         date: form.date,
         location: form.location,
         description: form.description,
-        registrationUrl: form.registrationUrl.trim() || undefined,
+        registrationUrl: form.registrationUrl.trim(),
+        image,
+        removeImage,
       };
       if (editing) return updateEventApi(editing.id, payload);
       return createEventApi(payload);
@@ -90,6 +110,8 @@ export const ManageEvents: React.FC = () => {
   const openNew = () => {
     setEditingId(null);
     setForm(emptyForm);
+    setImage(null);
+    setRemoveImage(false);
     setError("");
     setShowForm(true);
   };
@@ -104,6 +126,8 @@ export const ManageEvents: React.FC = () => {
       description: ev.description,
       registrationUrl: ev.registrationUrl ?? "",
     });
+    setImage(null);
+    setRemoveImage(false);
     setError("");
     setShowForm(true);
   };
@@ -116,6 +140,10 @@ export const ManageEvents: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (image && image.size > MAX_IMAGE) {
+      setError(`Image is too large (max ${formatBytes(MAX_IMAGE)}).`);
+      return;
+    }
     saveMutation.mutate();
   };
 
@@ -198,7 +226,36 @@ export const ManageEvents: React.FC = () => {
               />
             </Field>
 
-            <Field label="Registration / Details URL" hint="Optional. Must start with https:// or http://">
+            <Field
+              label="Event banner / image"
+              hint={`Optional. JPG, PNG, or WEBP (max ${formatBytes(MAX_IMAGE)}).`}
+            >
+              <FilePicker
+                accept="image/jpeg,image/png,image/webp"
+                label={
+                  image ? `${image.name} (${formatBytes(image.size)})` : "No image chosen"
+                }
+                onFiles={(files) => {
+                  setImage(files[0] ?? null);
+                  if (files[0]) setRemoveImage(false);
+                }}
+              />
+              {editing?.imageUrl && !image && (
+                <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={removeImage}
+                    onChange={(e) => setRemoveImage(e.target.checked)}
+                  />
+                  <span>Remove current image</span>
+                </label>
+              )}
+            </Field>
+
+            <Field
+              label="Registration / Details URL"
+              hint="Optional. Must start with https:// or http://"
+            >
               <input
                 type="url"
                 value={form.registrationUrl}
@@ -240,10 +297,28 @@ export const ManageEvents: React.FC = () => {
         ) : (
           <ul className="divide-y divide-slate-200">
             {items.map((ev) => (
-              <li key={ev.id} className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row gap-3">
+              <li
+                key={ev.id}
+                className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row gap-4"
+              >
+                {ev.imageUrl && (
+                  <img
+                    src={ev.imageUrl}
+                    alt={ev.title}
+                    className="w-full sm:w-28 h-24 object-cover rounded-md border border-slate-200 shrink-0"
+                    loading="lazy"
+                  />
+                )}
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold uppercase tracking-wider text-amber-800">
-                    {ev.type}
+                  <div className="text-xs font-bold uppercase tracking-wider text-amber-800 flex flex-wrap items-center gap-2">
+                    <span>{ev.type}</span>
+                    {ev.addedBy && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium normal-case px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                        <UserCheck size={11} />
+                        Added by {ev.addedBy}
+                        {ev.addedByRole ? ` (${formatRoleLabel(ev.addedByRole)})` : ""}
+                      </span>
+                    )}
                   </div>
                   <div className="font-semibold text-slate-900 mt-0.5">{ev.title}</div>
                   <p className="text-sm text-slate-600 line-clamp-2">{ev.description}</p>

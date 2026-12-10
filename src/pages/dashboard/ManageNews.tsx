@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ExternalLink, Pencil, Plus, Trash2, X } from "lucide-react";
+import { ExternalLink, Pencil, Plus, Trash2, UserCheck, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import {
   createNewsApi,
@@ -8,7 +8,7 @@ import {
   fetchNewsApi,
   updateNewsApi,
 } from "../../api";
-import { NewsItem } from "../../types";
+import { AccountRole, NewsItem } from "../../types";
 import {
   Alert,
   Button,
@@ -16,8 +16,12 @@ import {
   DashboardTitle,
   EmptyState,
   Field,
+  FilePicker,
+  formatBytes,
   inputCls,
 } from "../../components/dashboard/ui";
+
+const MAX_IMAGE = 10 * 1024 * 1024;
 
 type Form = {
   title: string;
@@ -35,6 +39,9 @@ const emptyForm: Form = {
   link: "",
 };
 
+const formatRoleLabel = (role?: AccountRole | null) =>
+  role === "admin" ? "Admin" : role === "pi" ? "PI" : role === "member" ? "Team" : "";
+
 export const ManageNews: React.FC = () => {
   const { activeProjectId, isAdmin } = useAuth();
   const queryClient = useQueryClient();
@@ -48,6 +55,8 @@ export const ManageNews: React.FC = () => {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [form, setForm] = useState<Form>(emptyForm);
+  const [image, setImage] = useState<File | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
@@ -61,7 +70,9 @@ export const ManageNews: React.FC = () => {
         summary: form.summary,
         category: form.category,
         publishDate: form.publishDate,
-        link: form.link.trim() || undefined,
+        link: form.link.trim(),
+        image,
+        removeImage,
       };
       if (editing) return updateNewsApi(editing.id, payload);
       return createNewsApi(payload);
@@ -87,6 +98,8 @@ export const ManageNews: React.FC = () => {
   const openNew = () => {
     setEditingId(null);
     setForm(emptyForm);
+    setImage(null);
+    setRemoveImage(false);
     setError("");
     setShowForm(true);
   };
@@ -100,6 +113,8 @@ export const ManageNews: React.FC = () => {
       publishDate: n.publishDate,
       link: n.link ?? "",
     });
+    setImage(null);
+    setRemoveImage(false);
     setError("");
     setShowForm(true);
   };
@@ -112,6 +127,10 @@ export const ManageNews: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    if (image && image.size > MAX_IMAGE) {
+      setError(`Image is too large (max ${formatBytes(MAX_IMAGE)}).`);
+      return;
+    }
     saveMutation.mutate();
   };
 
@@ -184,6 +203,32 @@ export const ManageNews: React.FC = () => {
               />
             </Field>
 
+            <Field
+              label="Featured image"
+              hint={`Optional. JPG, PNG, or WEBP (max ${formatBytes(MAX_IMAGE)}).`}
+            >
+              <FilePicker
+                accept="image/jpeg,image/png,image/webp"
+                label={
+                  image ? `${image.name} (${formatBytes(image.size)})` : "No image chosen"
+                }
+                onFiles={(files) => {
+                  setImage(files[0] ?? null);
+                  if (files[0]) setRemoveImage(false);
+                }}
+              />
+              {editing?.imageUrl && !image && (
+                <label className="mt-2 inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={removeImage}
+                    onChange={(e) => setRemoveImage(e.target.checked)}
+                  />
+                  <span>Remove current image</span>
+                </label>
+              )}
+            </Field>
+
             <Field label="Reference link" hint="Optional. Must start with https:// or http://">
               <input
                 type="url"
@@ -226,10 +271,30 @@ export const ManageNews: React.FC = () => {
         ) : (
           <ul className="divide-y divide-slate-200">
             {items.map((n) => (
-              <li key={n.id} className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row gap-3">
+              <li
+                key={n.id}
+                className="py-4 first:pt-0 last:pb-0 flex flex-col sm:flex-row gap-4"
+              >
+                {n.imageUrl && (
+                  <img
+                    src={n.imageUrl}
+                    alt={n.title}
+                    className="w-full sm:w-28 h-24 object-cover rounded-md border border-slate-200 shrink-0"
+                    loading="lazy"
+                  />
+                )}
                 <div className="flex-1 min-w-0">
-                  <div className="text-xs font-bold uppercase tracking-wider text-[#0f766e]">
-                    {n.category} · <span className="text-slate-400">{n.publishDate}</span>
+                  <div className="text-xs font-bold uppercase tracking-wider text-[#0f766e] flex flex-wrap items-center gap-2">
+                    <span>{n.category}</span>
+                    <span className="text-slate-300">·</span>
+                    <span className="text-slate-400">{n.publishDate}</span>
+                    {n.addedBy && (
+                      <span className="inline-flex items-center gap-1 text-[11px] font-medium normal-case px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">
+                        <UserCheck size={11} />
+                        Added by {n.addedBy}
+                        {n.addedByRole ? ` (${formatRoleLabel(n.addedByRole)})` : ""}
+                      </span>
+                    )}
                   </div>
                   <div className="font-semibold text-slate-900 mt-0.5">{n.title}</div>
                   <p className="text-sm text-slate-600 line-clamp-2">{n.summary}</p>

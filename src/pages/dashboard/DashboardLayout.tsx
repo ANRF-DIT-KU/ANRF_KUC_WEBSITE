@@ -51,8 +51,8 @@ export const DashboardLayout: React.FC = () => {
     { to: "/dashboard/bulletins", label: "Bulletins", icon: FileText, show: isPI },
     { to: "/dashboard/gallery", label: "Gallery", icon: Image, show: true },
     { to: "/dashboard/presentations", label: "Presentations", icon: Presentation, show: isPI },
-    { to: "/dashboard/news", label: "News", icon: Newspaper, show: isPI },
-    { to: "/dashboard/events", label: "Events", icon: CalendarDays, show: isPI },
+    { to: "/dashboard/news", label: "News", icon: Newspaper, show: true },
+    { to: "/dashboard/events", label: "Events", icon: CalendarDays, show: true },
     { to: "/dashboard/team", label: "Team Members", icon: Users, show: isPI },
     {
       to: "/dashboard/queries",

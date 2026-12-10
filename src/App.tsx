@@ -149,22 +149,8 @@ const AppRoutes: React.FC = () => {
                 </RequireAuth>
               }
             />
-            <Route
-              path="news"
-              element={
-                <RequireAuth piOnly>
-                  <ManageNews />
-                </RequireAuth>
-              }
-            />
-            <Route
-              path="events"
-              element={
-                <RequireAuth piOnly>
-                  <ManageEvents />
-                </RequireAuth>
-              }
-            />
+            <Route path="news" element={<ManageNews />} />
+            <Route path="events" element={<ManageEvents />} />
             <Route
               path="queries"
               element={

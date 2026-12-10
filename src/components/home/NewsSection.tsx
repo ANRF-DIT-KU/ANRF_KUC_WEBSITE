@@ -44,42 +44,54 @@ export const NewsSection: React.FC<NewsSectionProps> = ({ news }) => {
           {recentNews.map((item) => (
             <article
               key={item.id}
-              className="flex flex-col justify-between bg-white border border-slate-200 rounded-xl p-6 shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-200"
+              className="flex flex-col justify-between bg-white border border-slate-200 rounded-xl overflow-hidden shadow-xs hover:shadow-md hover:border-slate-300 transition-all duration-200"
             >
               <div>
-                <div className="flex items-center justify-between gap-2 mb-3">
-                  <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-teal-50 text-[#0f766e] border border-teal-200">
-                    <Newspaper size={12} />
-                    {item.category}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-xs text-slate-400 font-medium">
-                    <Calendar size={12} />
-                    {item.publishDate}
-                  </span>
+                {item.imageUrl && (
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    className="w-full h-44 object-cover border-b border-slate-100"
+                    loading="lazy"
+                  />
+                )}
+                <div className="p-6 pb-0">
+                  <div className="flex items-center justify-between gap-2 mb-3">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-teal-50 text-[#0f766e] border border-teal-200">
+                      <Newspaper size={12} />
+                      {item.category}
+                    </span>
+                    <span className="inline-flex items-center gap-1 text-xs text-slate-400 font-medium">
+                      <Calendar size={12} />
+                      {item.publishDate}
+                    </span>
+                  </div>
+
+                  <h3 className="text-lg font-bold text-[#0b2344] font-display mb-2 leading-snug">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-slate-600 text-sm leading-relaxed">
+                    {item.summary}
+                  </p>
                 </div>
-
-                <h3 className="text-lg font-bold text-[#0b2344] font-display mb-2 leading-snug">
-                  {item.title}
-                </h3>
-
-                <p className="text-slate-600 text-sm leading-relaxed">
-                  {item.summary}
-                </p>
               </div>
 
-              {isSafeHttpUrl(item.link) && (
-                <div className="pt-4 mt-4 border-t border-slate-100">
-                  <a
-                    href={item.link!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f766e] hover:text-[#0b2344] transition"
-                  >
-                    <span>Read more</span>
-                    <ExternalLink size={12} />
-                  </a>
-                </div>
-              )}
+              <div className="p-6 pt-4">
+                {isSafeHttpUrl(item.link) && (
+                  <div className="pt-3 border-t border-slate-100">
+                    <a
+                      href={item.link!}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f766e] hover:text-[#0b2344] transition"
+                    >
+                      <span>Read more</span>
+                      <ExternalLink size={12} />
+                    </a>
+                  </div>
+                )}
+              </div>
             </article>
           ))}
         </div>

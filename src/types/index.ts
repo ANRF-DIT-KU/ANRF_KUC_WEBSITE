@@ -127,6 +127,9 @@ export interface NewsItem {
   category: string;
   publishDate: string;
   link?: string | null;
+  imageUrl?: string | null;
+  addedBy?: string | null;
+  addedByRole?: AccountRole | null;
   createdAt?: string;
 }
 
@@ -139,5 +142,8 @@ export interface EventItem {
   location: string;
   description: string;
   registrationUrl?: string | null;
+  imageUrl?: string | null;
+  addedBy?: string | null;
+  addedByRole?: AccountRole | null;
   createdAt?: string;
 }

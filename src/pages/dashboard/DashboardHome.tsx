@@ -61,13 +61,11 @@ export const DashboardHome: React.FC = () => {
   const { data: news = [] } = useQuery({
     queryKey: ["news", isAdmin ? "all" : pid],
     queryFn: () => fetchNewsApi(isAdmin ? undefined : pid),
-    enabled: isPI,
   });
 
   const { data: events = [] } = useQuery({
     queryKey: ["events", isAdmin ? "all" : pid],
     queryFn: () => fetchEventsApi(isAdmin ? undefined : pid),
-    enabled: isPI,
   });
 
   const unread = queries.filter((q) => !q.read).length;
@@ -99,14 +97,14 @@ export const DashboardHome: React.FC = () => {
       label: isAdmin ? "All News" : "News",
       value: news.length,
       icon: Newspaper,
-      pi: true,
+      pi: false,
     },
     {
       to: "/dashboard/events",
       label: isAdmin ? "All Events" : "Events",
       value: events.length,
       icon: CalendarDays,
-      pi: true,
+      pi: false,
     },
     {
       to: "/dashboard/team",

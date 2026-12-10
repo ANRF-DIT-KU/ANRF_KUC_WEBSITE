@@ -313,7 +313,10 @@ export async function fetchNewsApi(projectId?: string): Promise<NewsItem[]> {
   const { data } = await apiClient.get<NewsItem[]>("/news", {
     params: projectId ? { projectId } : undefined,
   });
-  return data;
+  return data.map((n) => ({
+    ...n,
+    imageUrl: n.imageUrl ? resolveBackendUrl(n.imageUrl) : null,
+  }));
 }
 
 export interface UpsertNewsPayload {
@@ -323,19 +326,48 @@ export interface UpsertNewsPayload {
   category: string;
   publishDate: string;
   link?: string;
+  image?: File | null;
+  removeImage?: boolean;
+}
+
+function buildNewsFormData(payload: UpsertNewsPayload): FormData {
+  const formData = new FormData();
+  formData.append("projectId", payload.projectId);
+  formData.append("title", payload.title);
+  formData.append("summary", payload.summary);
+  formData.append("category", payload.category);
+  formData.append("publishDate", payload.publishDate);
+  if (payload.link !== undefined) formData.append("link", payload.link);
+  if (payload.image) formData.append("image", payload.image);
+  if (payload.removeImage) formData.append("removeImage", "true");
+  return formData;
 }
 
 export async function createNewsApi(payload: UpsertNewsPayload): Promise<NewsItem> {
-  const { data } = await apiClient.post<NewsItem>("/news", payload);
-  return data;
+  const { data } = await apiClient.post<NewsItem>("/news", buildNewsFormData(payload), {
+    headers: { "Content-Type": "multipart/form-data" },
+  });
+  return {
+    ...data,
+    imageUrl: data.imageUrl ? resolveBackendUrl(data.imageUrl) : null,
+  };
 }
 
 export async function updateNewsApi(
   id: string,
   payload: UpsertNewsPayload,
 ): Promise<NewsItem> {
-  const { data } = await apiClient.put<NewsItem>(`/news/${id}`, payload);
-  return data;
+  const { data } = await apiClient.put<NewsItem>(
+    `/news/${id}`,
+    buildNewsFormData(payload),
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+    },
+  );
+  return {
+    ...data,
+    imageUrl: data.imageUrl ? resolveBackendUrl(data.imageUrl) : null,
+  };
 }
 
 export async function deleteNewsApi(id: string): Promise<void> {
@@ -350,7 +382,10 @@ export async function fetchEventsApi(projectId?: string): Promise<EventItem[]> {
   const { data } = await apiClient.get<EventItem[]>("/events", {
     params: projectId ? { projectId } : undefined,
   });
-  return data;
+  return data.map((ev) => ({
+    ...ev,
+    imageUrl: ev.imageUrl ? resolveBackendUrl(ev.imageUrl) : null,
+  }));
 }
 
 export interface UpsertEventPayload {
@@ -361,19 +396,55 @@ export interface UpsertEventPayload {
   location: string;
   description: string;
   registrationUrl?: string;
+  image?: File | null;
+  removeImage?: boolean;
+}
+
+function buildEventFormData(payload: UpsertEventPayload): FormData {
+  const formData = new FormData();
+  formData.append("projectId", payload.projectId);
+  formData.append("title", payload.title);
+  formData.append("type", payload.type);
+  formData.append("date", payload.date);
+  formData.append("location", payload.location);
+  formData.append("description", payload.description);
+  if (payload.registrationUrl !== undefined) {
+    formData.append("registrationUrl", payload.registrationUrl);
+  }
+  if (payload.image) formData.append("image", payload.image);
+  if (payload.removeImage) formData.append("removeImage", "true");
+  return formData;
 }
 
 export async function createEventApi(payload: UpsertEventPayload): Promise<EventItem> {
-  const { data } = await apiClient.post<EventItem>("/events", payload);
-  return data;
+  const { data } = await apiClient.post<EventItem>(
+    "/events",
+    buildEventFormData(payload),
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+    },
+  );
+  return {
+    ...data,
+    imageUrl: data.imageUrl ? resolveBackendUrl(data.imageUrl) : null,
+  };
 }
 
 export async function updateEventApi(
   id: string,
   payload: UpsertEventPayload,
 ): Promise<EventItem> {
-  const { data } = await apiClient.put<EventItem>(`/events/${id}`, payload);
-  return data;
+  const { data } = await apiClient.put<EventItem>(
+    `/events/${id}`,
+    buildEventFormData(payload),
+    {
+      headers: { "Content-Type": "multipart/form-data" },
+    },
+  );
+  return {
+    ...data,
+    imageUrl: data.imageUrl ? resolveBackendUrl(data.imageUrl) : null,
+  };
 }
 
 export async function deleteEventApi(id: string): Promise<void> {

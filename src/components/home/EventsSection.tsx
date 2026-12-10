@@ -47,6 +47,14 @@ export const EventsSection: React.FC<EventsSectionProps> = ({ events }) => {
               className="flex flex-col justify-between bg-white border border-slate-200 rounded-xl overflow-hidden shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200"
             >
               <div className="h-1.5 w-full bg-linear-to-r from-[#0b2344] to-[#0f766e]" />
+              {event.imageUrl && (
+                <img
+                  src={event.imageUrl}
+                  alt={event.title}
+                  className="w-full h-44 object-cover border-b border-slate-100"
+                  loading="lazy"
+                />
+              )}
               <div className="p-6 flex-1 flex flex-col justify-between gap-4">
                 <div>
                   <div className="mb-3">

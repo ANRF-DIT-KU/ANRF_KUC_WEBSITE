@@ -42,40 +42,52 @@ export const NewsEventsPage: React.FC = () => {
             {news.map((item) => (
               <article
                 key={item.id}
-                className="bg-white border border-slate-200 rounded-lg p-6 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between"
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2 mb-3">
-                    <span className="px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wider uppercase bg-teal-50 text-[#0f766e] border border-teal-200">
-                      {item.category}
-                    </span>
-                    <span className="text-xs text-slate-400">
-                      {item.publishDate}
-                    </span>
+                  {item.imageUrl && (
+                    <img
+                      src={item.imageUrl}
+                      alt={item.title}
+                      className="w-full h-48 object-cover border-b border-slate-100"
+                      loading="lazy"
+                    />
+                  )}
+                  <div className="p-6 pb-0">
+                    <div className="flex items-center justify-between gap-2 mb-3">
+                      <span className="px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wider uppercase bg-teal-50 text-[#0f766e] border border-teal-200">
+                        {item.category}
+                      </span>
+                      <span className="text-xs text-slate-400">
+                        {item.publishDate}
+                      </span>
+                    </div>
+
+                    <h3 className="text-lg font-bold text-slate-900 font-display mb-2 leading-snug">
+                      {item.title}
+                    </h3>
+
+                    <p className="text-sm text-slate-600 leading-relaxed">
+                      {item.summary}
+                    </p>
                   </div>
-
-                  <h3 className="text-lg font-bold text-slate-900 font-display mb-2 leading-snug">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-sm text-slate-600 leading-relaxed">
-                    {item.summary}
-                  </p>
                 </div>
 
-                {isSafeHttpUrl(item.link) && (
-                  <div className="pt-4 mt-4 border-t border-slate-100">
-                    <a
-                      href={item.link!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f766e] hover:text-[#0b2344] transition"
-                    >
-                      <span>Read more</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  </div>
-                )}
+                <div className="p-6 pt-4">
+                  {isSafeHttpUrl(item.link) && (
+                    <div className="pt-3 border-t border-slate-100">
+                      <a
+                        href={item.link!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#0f766e] hover:text-[#0b2344] transition"
+                      >
+                        <span>Read more</span>
+                        <ExternalLink size={12} />
+                      </a>
+                    </div>
+                  )}
+                </div>
               </article>
             ))}
           </div>
@@ -98,42 +110,55 @@ export const NewsEventsPage: React.FC = () => {
             {events.map((event) => (
               <div
                 key={event.id}
-                className="bg-white border border-slate-200 rounded-lg p-6 sm:p-7 shadow-xs hover:shadow-md transition"
+                className="bg-white border border-slate-200 rounded-lg overflow-hidden shadow-xs hover:shadow-md transition flex flex-col md:flex-row"
               >
-                <div className="flex items-center gap-2 mb-3">
-                  <span className="px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wider uppercase bg-amber-50 text-amber-900 border border-amber-200">
-                    {event.type}
-                  </span>
-                </div>
+                {event.imageUrl && (
+                  <img
+                    src={event.imageUrl}
+                    alt={event.title}
+                    className="w-full md:w-64 h-52 md:h-auto object-cover border-b md:border-b-0 md:border-r border-slate-200 shrink-0"
+                    loading="lazy"
+                  />
+                )}
 
-                <h3 className="text-xl font-bold text-slate-900 font-display mb-3">
-                  {event.title}
-                </h3>
+                <div className="p-6 sm:p-7 flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center gap-2 mb-3">
+                      <span className="px-2.5 py-0.5 rounded text-[11px] font-bold tracking-wider uppercase bg-amber-50 text-amber-900 border border-amber-200">
+                        {event.type}
+                      </span>
+                    </div>
 
-                <p className="text-sm text-slate-600 leading-relaxed mb-4">
-                  {event.description}
-                </p>
+                    <h3 className="text-xl font-bold text-slate-900 font-display mb-3">
+                      {event.title}
+                    </h3>
 
-                <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-3 border-t border-slate-100">
-                  <div className="flex items-center gap-1.5">
-                    <Calendar size={14} className="text-[#0f766e]" />
-                    <span>{event.date}</span>
+                    <p className="text-sm text-slate-600 leading-relaxed mb-4">
+                      {event.description}
+                    </p>
                   </div>
-                  <div className="flex items-center gap-1.5">
-                    <MapPin size={14} className="text-[#0f766e]" />
-                    <span>{event.location}</span>
+
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 pt-3 border-t border-slate-100">
+                    <div className="flex items-center gap-1.5">
+                      <Calendar size={14} className="text-[#0f766e]" />
+                      <span>{event.date}</span>
+                    </div>
+                    <div className="flex items-center gap-1.5">
+                      <MapPin size={14} className="text-[#0f766e]" />
+                      <span>{event.location}</span>
+                    </div>
+                    {isSafeHttpUrl(event.registrationUrl) && (
+                      <a
+                        href={event.registrationUrl!}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 font-semibold text-[#0f766e] hover:text-[#0b2344] ml-auto"
+                      >
+                        <span>Register / Details</span>
+                        <ExternalLink size={12} />
+                      </a>
+                    )}
                   </div>
-                  {isSafeHttpUrl(event.registrationUrl) && (
-                    <a
-                      href={event.registrationUrl!}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 font-semibold text-[#0f766e] hover:text-[#0b2344] ml-auto"
-                    >
-                      <span>Register / Details</span>
-                      <ExternalLink size={12} />
-                    </a>
-                  )}
                 </div>
               </div>
             ))}
